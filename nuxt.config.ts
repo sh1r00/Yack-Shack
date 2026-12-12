@@ -3,6 +3,14 @@ import { defineNuxtConfig } from "nuxt/config";
 const colorContainer = '#F4EEE2'
 const colorPrimary = '#8B5E3C'
 
+// Federated analytics. The URL and the collector's origin allowlist (ANALYTICS_BEACON_ORIGINS, a secret
+// on the portfolio worker) have to agree, or every pageview is rejected with 403 and nothing anywhere
+// reports an error — measured 2026-12-12: yack-shack.pages.dev answered 403 while seven sibling origins
+// answered 204. Verified with a probe, not assumed from the config.
+const BEACON_URL =
+  process.env.NUXT_PUBLIC_ANALYTICS_BEACON_URL
+  || 'https://shiro-portfolio.rasisg.workers.dev/api/analytics/beacon'
+
 export default defineNuxtConfig({
   compatibilityVersion: 4,
   compatibilityDate: '2025-07-04',
@@ -14,6 +22,8 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
+      // One beacon per pageview to the portfolio's collector. Blank disables it.
+      analyticsBeaconUrl: BEACON_URL,
       SHOPIFY_STOREFRONT_ENDPOINT: process.env.SHOPIFY_STOREFRONT_ENDPOINT,
       SHOPIFY_STOREFRONT_ACCESS_TOKEN: process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN,
       // DEMO_MODE defaults to true → serves the spoofed yak-fur catalog without Shopify.
