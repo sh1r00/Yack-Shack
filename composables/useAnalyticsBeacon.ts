@@ -10,7 +10,10 @@
 //   - Do Not Track and Global Privacy Control are honoured
 //   - navigator.sendBeacon, so a beacon never delays a navigation; fetch(keepalive) as the fallback
 //
-// Because nothing is stored on the device and nothing identifies the person, this needs no consent banner of
+// Because nothing is stored on the device and nothing identifies the person, this needs no consent
+// banner. What is sent: the page path (query string stripped) and, when the browser supplies one, the
+// HOST of the referring page. No cookie, no identifier, no IP. A referrer host is not personal data, but
+// if this site ever gains a consent banner, its text must name the referrer host explicitly.
 // its own. If the site later adds marketing cookies, *those* need consent — not this.
 
 export interface BeaconOptions {
@@ -37,7 +40,12 @@ export function useAnalyticsBeacon(options: BeaconOptions = {}) {
     // Query strings are where tokens, emails and search terms leak. The collector strips them too; this is
     // the second lock on the same door.
     const clean = (path.split('?')[0] || '/').slice(0, 120)
-    const payload = JSON.stringify({ path: clean })
+    const payload = JSON.stringify({
+      path: clean,
+      // Host only, never the full URL: the collector stores nothing but the hostname, and a
+      // same-site hop is discarded server-side so internal navigation is not counted as a referral.
+      referrer: typeof document !== 'undefined' ? document.referrer || '' : '',
+    })
 
     try {
       // text/plain keeps it a "simple" CORS request, so no preflight is attempted — sendBeacon cannot do one.
