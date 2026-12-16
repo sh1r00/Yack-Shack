@@ -1,5 +1,7 @@
 # AGENTS.md — Yack-Shack
 
+> **HANDOFF FIRST:** If `HANDOFF.md` exists in this repository, read it before reading any other document or starting work. It is the current state of the program; it links the docs that matter and lists what is missing.
+
 > Shopify-integrated e-commerce PWA that sells **yak fur goods only** — a themed,
 > spoofed-catalog clone of Shop-Tulu. Read this, then `README.md` + `DOCUMENTATION.md` + `TODO.md`.
 
